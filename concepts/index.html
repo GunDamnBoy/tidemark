@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>潮信 Tidemark</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@900&family=Bodoni+Moda:opsz,wght@6..96,500..600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --g: clamp(18px, 4.6vw, 76px);
+        --ink: #17323a;
+        --foam: #fffaf0;
+        --d: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+        --n: "Bodoni Moda", "Didot", "Noto Serif TC", serif;
+        --b: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        background: #ecdcc2;
+        color: var(--ink);
+        font: 400 16px/1.75 var(--b);
+        overflow-x: clip;
+        color-scheme: light;
+        -webkit-font-smoothing: antialiased;
+      }
+      h1,
+      p {
+        margin: 0;
+        padding: 0;
+      }
+      main {
+        position: relative;
+        isolation: isolate;
+        height: 100vh;
+        height: 100svh;
+        overflow: hidden;
+        padding: clamp(20px, 3vw, 44px) var(--g);
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+      }
+      canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: auto;
+      }
+      .mark {
+        font: 900 26px/1 var(--d);
+        letter-spacing: -0.04em;
+        white-space: nowrap;
+      }
+      .mark i {
+        font: 500 20px/1 var(--n);
+        letter-spacing: -0.01em;
+        margin-left: 6px;
+      }
+      nav {
+        display: flex;
+        gap: 26px;
+      }
+      nav span {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        white-space: nowrap;
+      }
+      main[data-concept="a"] header {
+        color: var(--foam);
+      }
+      h1 {
+        font: 900 clamp(54px, min(7.5vw, 16vh), 164px) / 1.1 var(--d);
+        letter-spacing: -0.065em;
+        margin-left: -0.04em;
+      }
+      h1 span {
+        display: block;
+      }
+      .lead {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 32px;
+        align-items: end;
+        margin-top: clamp(20px, 2.6vw, 40px);
+      }
+      .copy {
+        max-width: 33em;
+        font-size: clamp(16px, 1.25vw, 19px);
+        text-wrap: pretty;
+      }
+      .update {
+        font-size: 14px;
+        line-height: 1.65;
+        margin-top: 10px;
+      }
+      .reading {
+        text-align: right;
+      }
+      .num {
+        font: 500 clamp(92px, min(11.8vw, 19vh), 212px) / 0.86 var(--n);
+        font-variation-settings: "opsz" 13;
+        letter-spacing: -0.045em;
+        font-variant-numeric: lining-nums;
+        margin-right: -0.04em;
+      }
+      @media (min-width: 761px) {
+        .reading {
+          margin-top: -58px;
+        }
+      }
+      .caption {
+        font-size: 16px;
+        margin-top: 16px;
+      }
+      @media (max-width: 760px) {
+        header {
+          display: block;
+        }
+        nav {
+          gap: 22px;
+          overflow-x: auto;
+          margin-right: calc(-1 * var(--g));
+          padding-right: var(--g);
+          scrollbar-width: none;
+          margin-top: 8px;
+        }
+        h1 {
+          font-size: 13.2vw;
+        }
+        .lead {
+          grid-template-columns: 1fr;
+          gap: 18px;
+          margin-top: 20px;
+        }
+        .reading {
+          display: flex;
+          align-items: end;
+          gap: 15px;
+          text-align: left;
+        }
+        .num {
+          font-size: clamp(64px, 19vw, 92px);
+          flex: none;
+        }
+        .caption {
+          font-size: 14px;
+          margin: 0 0 2px;
+          line-height: 1.6;
+          text-wrap: balance;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <canvas aria-label="潮信"></canvas>
+      <header>
+        <div class="mark">潮信 <i>Tidemark</i></div>
+        <nav aria-label="選單">
+          <span>出口</span><span>通膨利率</span><span>震盪</span><span>資金</span><span>對帳</span
+          ><span>方法</span>
+        </nav>
+      </header>
+      <h1><span>資金變緊，</span><span>出口會放慢。</span></h1>
+      <div class="lead">
+        <div>
+          <p class="copy"></p>
+          <p class="update"></p>
+        </div>
+        <div class="reading">
+          <div class="num"></div>
+          <p class="caption"></p>
+        </div>
+      </div>
+    </main>
+    <script src="paint.js"></script>
+    <script src="traces.js"></script>
+    <script src="sea.js"></script>
+    <script src="main.js"></script>
+  </body>
+</html>
