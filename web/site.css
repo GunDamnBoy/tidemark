@@ -994,3 +994,5 @@ footer {
     margin: 14px 0;
   }
 }
+/* 站名旁的正式名稱（2026-12-31 全站統一命名） */
+.mark small{display:inline-block;font:500 14px/1.25 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0;margin-left:14px;padding-left:14px;border-left:1px solid currentColor;vertical-align:.2em}@media(min-width:761px) and (max-width:1180px){.mark small{display:none}}@media(max-width:760px){.mark small{margin-left:10px;padding-left:10px}}

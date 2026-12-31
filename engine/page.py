@@ -372,7 +372,7 @@ def hero(d, idx):
     <canvas aria-hidden="true"></canvas></div>
     {track_svg(d, False)}{track_svg(d, True)}
     </div>
-    <header><a class="mark" href="#top">潮信 <i>Tidemark</i></a><nav aria-label="段落">{nav}</nav></header>
+    <header><a class="mark" href="#top">潮信 <i>Tidemark</i><small>資金景氣預測</small></a><nav aria-label="段落">{nav}</nav></header>
     <div class="scrub" hidden><label for="months">潮痕</label>
     <input id="months" aria-label="選取資金月份" type="range" min="0" max="{max(0, len(hist) - 1)}" value="{max(0, len(hist) - 1)}" step="1">
     <output for="months" id="chosen"></output><button hidden id="pause" type="button">暫停</button></div>
@@ -607,7 +607,7 @@ def method_band(d, idx):
         f"""
     <div class="prose">{methods(d)}</div>
     <div id="sources"><h3>資料來源與最新日期</h3><p>台北時間 {idx["updated"]} 更新。{sum(s["ok"] for s in idx["sources"].values())} / {len(dates)} 個來源正常。</p>{notice}
-    <p>經濟、匯率與利率來自 FRED。台股、費半、標普、韓股、美元指數與黃金來自 Yahoo Finance。台灣出口分項來自台灣景氣儀表。DTWEXM 和 DTWEXB 僅用於銜接美元指數歷史。</p>
+    <p>經濟、匯率與利率來自 FRED。台股、費半、標普、韓股、美元指數與黃金來自 Yahoo Finance。台灣出口分項來自台灣景氣監測。DTWEXM 和 DTWEXB 僅用於銜接美元指數歷史。</p>
     {table(["序列", "最新資料", "狀態"], dates)}</div>
     <footer>潮信 Tidemark　僅供內部參考，非商業用途，非投資建議。</footer>""",
     )
@@ -618,7 +618,7 @@ def render(d, idx, records):
 <html lang="zh-Hant-TW"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>潮信 Tidemark｜全球資金與半年後的景氣</title>
+<title>潮信 Tidemark｜資金景氣預測</title>
 <link rel="icon" type="image/svg+xml" href="web/icon.svg"><link rel="apple-touch-icon" href="web/icon-180.png">
 <link rel="stylesheet" href="web/site.css">
 <link rel="preload" as="font" href="web/serif.woff2" type="font/woff2" crossorigin>
