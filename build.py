@@ -9,7 +9,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from engine import ledger, page, sources
+from engine import history, ledger, page, sources
 from engine.calculate import ECON, GROWTH, MARKETS, Model
 from engine.model import last
 
@@ -123,6 +123,7 @@ def build(root, now, trial=None, inputs=None, fetch=sources.download):
         else:
             diff = last(model.series("DGS2")) - last(model.series("DFF"))
             daily["spread"] = float(diff.loc[daily["fed"]["base"]])
+        history.attach(model, daily, previous)
         idx = page.summary(daily, meta, now, trial is not None)
         if trial is None:
             pending = []
@@ -140,6 +141,7 @@ def build(root, now, trial=None, inputs=None, fetch=sources.download):
         if trial is None:
             install(stage, root, tmp / "old")
         else:
+            shutil.copytree(ROOT / "web", stage / "web")
             os.rename(stage, trial)
     return "ok" if idx["sources_ok"] and not idx.get("pending") else "partial"
 

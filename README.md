@@ -1,6 +1,6 @@
 # 潮信 Tidemark
 
-全球資金與半年後的景氣。第一期為可直接開啟的單頁試算，包含逐筆對帳、方法與來源日期。僅供內部參考，非商業用途，非投資建議。
+全球資金與半年後的景氣。「潮痕」用水位表示資金鬆緊，浪幅對應台股波動百分位，虛線終點表示半年後的台灣出口年增估計。僅供內部參考，非商業用途，非投資建議。
 
 ## 在本機試算
 
@@ -19,6 +19,12 @@ TIDEMARK_SPEC=/path/to/unpacked-spec python3 -m unittest -v
 ```
 
 若未指定 TIDEMARK_SPEC，會略過需要私有資料的整合測試。請勿提交 fixture、原始行情或下載快取。
+
+## 檢視潮痕
+
+將 `index.html` 和 `web/` 放在同一層。執行 `python3 -m http.server 8000 --bind 127.0.0.1`，再開啟 http://127.0.0.1:8000/ 查看 WebGL 海浪。拖曳海面或使用月份滑桿的方向鍵選取月份。Home、End 可跳到最早、最新一筆。瀏覽器限制本機檔案貼圖、無 WebGL 或設定減少動態時仍可看靜態潮痕。
+
+每日建置沿用既有模型。`engine/history.py` 在 `daily.json` 附上 `funding_history`（36 個月）和 `export_history`（24 個月）。`engine/page.py` 直接輸出文字、圖和表格，`web/tide.js` 只處理互動與海浪。字型為本機子集，授權見 `web/FONT-LICENSES.txt`。
 
 ## 計算與資料
 
