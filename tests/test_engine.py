@@ -116,6 +116,13 @@ class Sources(Temp):
         self.assertEqual(meta["TWII"]["date"], "2026-12-30")
 
 
+class Workflow(unittest.TestCase):
+    def test_pages_rebuild_is_requested(self):
+        text = (build.ROOT / ".github/workflows/update.yml").read_text(encoding="utf8")
+        self.assertIn("pages: write", text)
+        self.assertGreater(text.index("/pages/builds"), text.index("git push"))
+
+
 class Ledger(Temp):
     def test_late_actual_and_revision(self):
         row = L.forecast(
@@ -252,16 +259,17 @@ class Reference(Temp):
             self.assertEqual(collect.call_count, 1)
             self.assertEqual(snapshot(), before)
         rows = L.read(self.data, "forecasts")
-        self.assertEqual(len(rows), 19)
+        self.assertEqual(len(rows), 18)
         self.assertEqual({r["base"] for r in rows}, {"2026-11", "2026-12-25"})
         self.assertEqual(list(L.issue({}, DAY, "again", rows, [])), [])
-        self.assertEqual({r["item"] for r in rows}, set([*ECON, *MARKETS]))
+        # 12/31 時 11 月 CPI 已公布，不可補存。
+        self.assertEqual({r["item"] for r in rows}, {*ECON, *MARKETS} - {"cpi"})
         self.assertAlmostEqual(
             float(rows[0]["estimate"]),
             Model(self.series, date(2026, 11, 30)).economy("台灣出口")["value"],
         )
         print(
-            "sandbox: 9 monthly + 10 weekly, repeat skipped, identical bytes and mtimes"
+            "sandbox: 8 monthly + 10 weekly, repeat skipped, identical bytes and mtimes"
         )
 
     def test_trial_never_writes(self):
@@ -287,9 +295,35 @@ class Reference(Temp):
             d = build.load_json(self.data / "daily.json")
             self.assertEqual(d["volatility"]["台股"], prev["volatility"]["台股"])
             self.assertNotEqual(d["cpi"]["value"], 99)
-            self.assertFalse(L.read(self.data, "forecasts"))
+            first = L.read(self.data, "forecasts")
+            self.assertEqual(len(first), 17)
+            self.assertNotIn("台股", {r["item"] for r in first})
+            self.assertEqual(build.load_json(self.data / "index.json")["pending"], ["台股"])
             self.assertEqual(build.build(self.root, NOW), "ok")
-            self.assertEqual(len(L.read(self.data, "forecasts")), 19)
+            rows = L.read(self.data, "forecasts")
+            self.assertEqual((rows[:17], rows[17]["item"]), (first, "台股"))
+
+    def test_shared_source_failure_blocks_only_dependents(self):
+        series = {k: v for k, v in self.series.items() if k != "GSPC"}
+        pending = []
+        items = {r["item"] for r in L.issue(series, DAY, "time", [], pending)}
+        self.assertEqual(
+            set(pending),
+            {"台灣出口", "台灣科技出口", "台灣非科技出口", "南韓出口", "中國出口", "標普500"},
+        )
+        self.assertEqual(len(items), 12)
+
+    def test_cpi_is_never_issued_after_release(self):
+        day, late = date(2027, 1, 20), dict(self.series)
+        early = {r["item"] for r in L.issue(late, day, "time", [], [])}
+        self.assertIn("cpi", early)
+        late["CPIAUCSL"] = pd.concat(
+            [late["CPIAUCSL"], pd.Series([337.0], index=[pd.Timestamp("2026-12-01")])]
+        )
+        pending = []
+        items = {r["item"] for r in L.issue(late, day, "time", [], pending)}
+        self.assertNotIn("cpi", items | set(pending))
+        self.assertIn("台灣出口", items)
 
     def test_abort_before_publication(self):
         with (
@@ -311,7 +345,7 @@ class Reference(Temp):
         ):
             self.assertEqual(build.build(self.root, NOW), "partial")
             rows = L.read(self.data, "forecasts")
-            self.assertEqual(len(rows), 18)
+            self.assertEqual(len(rows), 17)
             self.assertNotIn("台幣", {r["item"] for r in rows})
             self.assertEqual(
                 build.load_json(self.data / "index.json")["pending"], ["台幣"]

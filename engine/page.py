@@ -200,7 +200,7 @@ def render(d, idx, records):
     if idx.get("pending"):
         missing = "、".join(LABELS.get(k, k) for k in idx["pending"])
         warning += (
-            "<p role='alert'>基準期資料尚未公布，暫緩存檔並於下次重試　"
+            "<p role='alert'>這些項目的資料未齊，暫緩存檔並於下次重試　"
             + escape(missing)
             + "。</p>"
         )

@@ -126,7 +126,7 @@ def build(root, now, trial=None, inputs=None, fetch=sources.download):
         idx = page.summary(daily, meta, now, trial is not None)
         if trial is None:
             pending = []
-            records = ledger.update(data, model, now, idx["sources_ok"], pending)
+            records = ledger.update(data, model, now, pending)
             if pending:
                 idx["pending"] = pending
         else:

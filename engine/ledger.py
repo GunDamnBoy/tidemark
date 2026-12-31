@@ -70,6 +70,11 @@ def forecast(name, r, base, stamp):
     )
 
 
+def published(data, month):
+    s = data.get("CPIAUCSL")
+    return s is not None and s.index[-1].to_period("M") >= pd.Period(month, freq="M")
+
+
 def issue(data, day, stamp, prior, pending):
     month, friday = bases(day)
     existing = {r["id"] for r in prior}
@@ -81,18 +86,24 @@ def issue(data, day, stamp, prior, pending):
         for name in names:
             if f"{name}@{period}" in existing:
                 continue
-            if name in MARKETS:
-                if model.market(name).index[-1].to_period("W-FRI") != pd.Period(
-                    friday, freq="W-FRI"
-                ):
-                    pending.append(name)
-                    continue
-                r = model.volatility(name)
-            else:
-                r = model.economy(name)
-                if r["base"] != period:
-                    pending.append(name)
-                    continue
+            if name == "cpi" and published(data, period):
+                continue  # 實際值已公布，錯過就不補，避免事後預測。
+            try:
+                if name in MARKETS:
+                    if model.market(name).index[-1].to_period("W-FRI") != pd.Period(
+                        friday, freq="W-FRI"
+                    ):
+                        pending.append(name)
+                        continue
+                    r = model.volatility(name)
+                else:
+                    r = model.economy(name)
+                    if r["base"] != period:
+                        pending.append(name)
+                        continue
+            except Missing:  # 只擋住用到這個來源的項目。
+                pending.append(name)
+                continue
             yield forecast(name, r, base, stamp)
 
 
@@ -182,13 +193,12 @@ def validate(root, old):
                 issued = set(ids)
 
 
-def update(root, model, now, complete, pending):
+def update(root, model, now, pending):
     stamp = now.isoformat(timespec="seconds")
     forecasts, scores, revisions = (read(root, k) for k in HEADERS)
-    if complete:
-        fresh = list(issue(model.data, now.date(), stamp, forecasts, pending))
-        append(root, "forecasts", fresh)
-        forecasts += fresh
+    fresh = list(issue(model.data, now.date(), stamp, forecasts, pending))
+    append(root, "forecasts", fresh)
+    forecasts += fresh
     new, changes = reconcile(model, forecasts, scores, revisions, stamp)
     append(root, "scores", new)
     append(root, "revisions", changes)
