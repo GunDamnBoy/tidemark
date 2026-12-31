@@ -103,7 +103,8 @@ def ledger_html(forecasts, scores, revisions):
         edits[r["id"]].append(f"{r['recorded_at'][:10]}　{float(r['actual']):.3f}")
     by_item = defaultdict(list)
     rows = []
-    for r in reversed(forecasts):
+    # 最新一批在前。同一批維持原順序，出口排在最前面。
+    for r in sorted(forecasts, key=lambda r: r["saved_at"], reverse=True):
         name = r["item"]
         s = results.get(r["id"])
         actual = ["待公布", "—", "—", "—"]
@@ -125,7 +126,7 @@ def ledger_html(forecasts, scores, revisions):
                 *[f"{float(r[k]):.3f}" for k in ("estimate", "low", "high", "control")],
                 *actual,
                 "、".join(edits[r["id"]]) or "—",
-                r["saved_at"],
+                r["saved_at"][:16].replace("T", " "),
                 r["model"],
             ]
         )
@@ -173,8 +174,8 @@ def methods(d):
         rows.append(
             [
                 LABELS.get(name, name),
-                a,
-                b if b is not None else "—",
+                f"{a:.3f}",
+                f"{b:.3f}" if b is not None else "—",
                 "未勝過對照" if (b if b is not None else a) <= 0 else "勝過對照",
             ]
         )
@@ -208,6 +209,10 @@ def percent(value, digits=0):
 
 def month(period):
     return f"{period[:4]} 年 {int(period[5:7])} 月"
+
+
+def signed(value, digits=2):
+    return f"{value:+.{digits}f}".replace("-", "−")
 
 
 def headline(d):
@@ -502,9 +507,9 @@ def prices_band(d, idx):
         f"""
     <div class="pair">
     <div><p>{month(c["base"])}美國 CPI 月增估計</p><div class="num">{percent(c["value"], 1)}</div>
-    <p>美國汽油月均價變動 {c["gas"]:+.1f} 對數點。只看 CPI 自己的走勢，估計月增 {percent(c["control"], 1)}。</p></div>
+    <p>美國汽油月均價{"下降" if c["gas"] < 0 else "上升"} {percent(abs(pct(c["gas"])))}。只看 CPI 自己的走勢，估計月增 {percent(c["control"], 1)}。</p></div>
     <div><p>{month(f["target"])}聯準會利率估計</p><div class="num">{percent(f["value"], 2)}</div>
-    <p>目前利率為 {percent(f["now"], 2)}。兩年期美債殖利率與政策利率相差 {d["spread"]:+.2f} 個百分點。</p></div></div>
+    <p>目前利率為 {percent(f["now"], 2)}。兩年期美債殖利率與政策利率相差 {signed(d["spread"])} 個百分點。</p></div></div>
     <div class="rate"><span>現在　{percent(f["now"], 2)}</span>
     <svg viewBox="0 0 600 84" aria-hidden="true" preserveAspectRatio="none"><path d="M0 42H600" stroke="currentColor" opacity=".45" stroke-dasharray="4 6"/>
     <path d="M0 42L600 {42 - 37 * tanh((f["value"] - f["now"]) * 3):.2f}" stroke="currentColor" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
@@ -537,7 +542,7 @@ def funds_band(d, idx):
     for name, value in f["parts"].items():
         w = 50 * abs(value) / extent
         rows.append(
-            f'<li><span>{name}</span><span class="balance"><i style="width:{w:.4f}%;left:{50 - w if value < 0 else 50:.4f}%"></i></span><b>{value:+.2f}</b></li>'
+            f'<li><span>{name}</span><span class="balance"><i style="width:{w:.4f}%;left:{50 - w if value < 0 else 50:.4f}%"></i></span><b>{signed(value)}</b></li>'
         )
     history = {v["month"]: v["total"] for v in d["funding_history"]}
     return band(
@@ -545,7 +550,7 @@ def funds_band(d, idx):
         "資金",
         f"全球資金{idx['funding_state']}。",
         f"""
-    <p class="intro">{idx["headline"]}四項等權平均為 {f["total"]:+.2f}。向左的長條代表資金收緊，向右代表放鬆。</p>
+    <p class="intro">{idx["headline"]}四項等權平均為 {signed(f["total"])}。向左的長條代表資金收緊，向右代表放鬆。</p>
     <ul class="forces"><li><span>因子</span><span class="ruler"><i>變緊</i><i>0</i><i>變鬆</i></span><span>力道</span></li>{"".join(rows)}</ul>
     <h3>過去三年的資金水位</h3>{series_chart(history)}
     <p class="foot">零是平均水位。指標達 +0.25 時判為變鬆，降至 −0.25 時判為變緊，其餘為持平。</p>""",
@@ -564,7 +569,7 @@ def result_band(d, records):
         following = (
             date.fromisoformat(row["target"] + "-01") + timedelta(days=32)
         ).replace(day=1)
-        title = f"預計 {following.month} 月揭曉第一筆結果。"
+        title = f"預計&nbsp;{following.month}&nbsp;月揭曉<wbr>第一筆結果。"
         note = f"{month(row['target'])}美國 CPI 公布後，下一次取得資料就會對帳。"
     elif forecasts:
         title = "等待第一批結果。"
@@ -574,7 +579,7 @@ def result_band(d, records):
         )
         note = f"最早的目標期是 {row['target']}（{LABELS.get(row['item'], row['item'])}）。實際值公布後，下一次取得資料就會對帳。"
     else:
-        title = "第一批結果何時揭曉？"
+        title = "第一批結果<wbr>何時揭曉？"
         base = date.fromisoformat(d["today"]).replace(day=1)
         following = (base + timedelta(days=32)).replace(day=1)
         note = f"預計 {following.year} 年 {following.month} 月公布 {base.month} 月美國 CPI 後，最先核對這筆月增估計。若未及存檔，公布後不補做預測。"
@@ -598,7 +603,7 @@ def method_band(d, idx):
     return band(
         "method",
         "方法與資料日期",
-        "每筆估計都和對照組比較。",
+        "每筆估計都和<wbr>對照組比較。",
         f"""
     <div class="prose">{methods(d)}</div>
     <div id="sources"><h3>資料來源與最新日期</h3><p>台北時間 {idx["updated"]} 更新。{sum(s["ok"] for s in idx["sources"].values())} / {len(dates)} 個來源正常。</p>{notice}

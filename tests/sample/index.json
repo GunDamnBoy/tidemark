@@ -1,0 +1,112 @@
+{
+  "updated": "2026-12-31 13:14",
+  "sources": {
+    "BAA10Y": {
+      "ok": true,
+      "date": "2026-12-29"
+    },
+    "DGS10": {
+      "ok": true,
+      "date": "2026-12-29"
+    },
+    "DGS2": {
+      "ok": true,
+      "date": "2026-12-29"
+    },
+    "DFF": {
+      "ok": true,
+      "date": "2026-12-29"
+    },
+    "DTWEXB": {
+      "ok": true,
+      "date": "2019-12-31"
+    },
+    "DTWEXM": {
+      "ok": true,
+      "date": "2019-12-31"
+    },
+    "DTWEXBGS": {
+      "ok": true,
+      "date": "2026-12-24"
+    },
+    "MORTGAGE30US": {
+      "ok": true,
+      "date": "2026-12-24"
+    },
+    "GASREGW": {
+      "ok": true,
+      "date": "2026-12-28"
+    },
+    "CPIAUCSL": {
+      "ok": true,
+      "date": "2026-11-01"
+    },
+    "BUSLOANS": {
+      "ok": true,
+      "date": "2026-11-01"
+    },
+    "PERMIT": {
+      "ok": true,
+      "date": "2026-11-01"
+    },
+    "DRTSCILM": {
+      "ok": true,
+      "date": "2026-10-01"
+    },
+    "XTEXVA01KRM667S": {
+      "ok": true,
+      "date": "2026-10-01"
+    },
+    "XTEXVA01CNM667S": {
+      "ok": true,
+      "date": "2026-09-01"
+    },
+    "DEXJPUS": {
+      "ok": true,
+      "date": "2026-12-24"
+    },
+    "DEXTAUS": {
+      "ok": true,
+      "date": "2026-12-24"
+    },
+    "DCOILBRENTEU": {
+      "ok": true,
+      "date": "2026-12-29"
+    },
+    "tw_exports": {
+      "ok": true,
+      "date": "2026-11"
+    },
+    "TWII": {
+      "ok": true,
+      "date": "2026-12-31"
+    },
+    "GSPC": {
+      "ok": true,
+      "date": "2026-12-30"
+    },
+    "SOX": {
+      "ok": true,
+      "date": "2026-12-30"
+    },
+    "KS11": {
+      "ok": true,
+      "date": "2026-12-30"
+    },
+    "DXY": {
+      "ok": true,
+      "date": "2026-12-31"
+    },
+    "GOLD": {
+      "ok": true,
+      "date": "2026-12-30"
+    }
+  },
+  "sources_ok": true,
+  "funding_state": "變緊",
+  "headline": "資金目前變緊，主因是十年期殖利率、美元。",
+  "export_est": 16.318401932917826,
+  "fed_state": "偏升息",
+  "vol_state": "很高",
+  "trial": true
+}

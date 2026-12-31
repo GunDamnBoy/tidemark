@@ -9,7 +9,8 @@ from pathlib import Path
 
 from engine import page
 
-DATA = Path(__file__).resolve().parents[1] / "data"
+# 固定樣本。測試在每天更新前執行，不可讀取會變動的 data/。
+DATA = Path(__file__).resolve().parent / "sample"
 CASES = {
     "today": (None, None, None),
     "loose": (0.85, 45, 12),
@@ -172,3 +173,28 @@ class Design(unittest.TestCase):
         d["growth"]["台灣出口"]["target"] = "2027-07"
         self.assertIn("2027 年 7 月", page.hero(d, idx))
         self.assertIn("2027-01-01", page.hero(d, idx))
+
+    def test_page_renders_before_any_history(self):
+        d, idx = scenario("today")
+        d["funding_history"], d["export_history"] = [], {}
+        html = page.render(d, idx, ([], [], []))
+        self.assertIn("歷史資料尚未到齊", html)
+        self.assertIn("noindex", html)
+
+    def test_ledger_shows_latest_batch_first_in_issue_order(self):
+        def row(item, saved):
+            return dict(
+                id=item + saved, item=item, base="2026-12", target="2027-06",
+                estimate="1", low="0", high="2", control="1",
+                saved_at=saved + "T08:00:00+08:00", model="v",
+            )
+
+        rows = [
+            row("台灣出口", "2027-01-01"),
+            row("南韓出口", "2027-01-01"),
+            row("台股", "2027-01-08"),
+        ]
+        html = page.ledger_html(rows, [], [])
+        order = [html.index(k) for k in ("<td>台股", "<td>台灣出口", "<td>南韓出口")]
+        self.assertEqual(order, sorted(order))
+        self.assertIn("2027-01-01 08:00", html)

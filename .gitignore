@@ -10,6 +10,7 @@ live/
 *.json
 !data/index.json
 !data/daily.json
+!tests/sample/*.json
 __pycache__/
 .venv/
 .ruff_cache/
