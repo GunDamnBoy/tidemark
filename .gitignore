@@ -1,0 +1,17 @@
+fixture/
+raw/
+snapshot/
+live/
+*.zip
+*.csv
+!data/forecasts.csv
+!data/scores.csv
+!data/revisions.csv
+*.json
+!data/index.json
+!data/daily.json
+__pycache__/
+.venv/
+.ruff_cache/
+.DS_Store
+.stage-*/
