@@ -130,6 +130,10 @@ def build(root, now, trial=None, inputs=None, fetch=sources.download):
             records = ledger.update(data, model, now, pending)
             if pending:
                 idx["pending"] = pending
+            # 日軌門面讀這兩段：近 30 次更新日，以及和首屏相同的句子與數字。
+            seen = [r for r in old.get("days", []) if r["date"] != str(day)]
+            idx["days"] = [{"date": str(day)}, *seen][:30]
+            idx["hero"] = page.gateway(daily)
         else:
             records = tuple(ledger.read(data, k) for k in ledger.HEADERS)
         dump(data / "daily.json", daily)

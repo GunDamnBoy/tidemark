@@ -220,6 +220,17 @@ def headline(d):
     return "資金" + state + "，", EXPORT_LINES[growth(d["growth"]["台灣出口"])]
 
 
+def gateway(d):
+    tw, fed, cpi = d["growth"]["台灣出口"], d["fed"], d["cpi"]
+    return {
+        "title": "".join(headline(d)),
+        "copy": explanation(d),
+        "export": {k: tw[s] for k, s in [("now", "now_pct"), ("est", "pct"), ("low", "low"), ("high", "high"), ("target", "target")]},
+        "fed": {"now": fed["now"], "est": fed["value"], "target": fed["target"]},
+        "cpi": {"est": cpi["value"], "target": cpi["base"]},
+    }
+
+
 def reason(f):
     state = funding_state(f["total"])
     names = causes(f)
@@ -379,7 +390,7 @@ def hero(d, idx):
     <script id="history" type="application/json">{json.dumps(monthdata, ensure_ascii=False)}</script>
     <div class="words"><h1 class="{"long" if len(line2) > 6 else "normal"}"><span>{line1}</span><span>{line2}</span></h1>
     <div class="lead"><div><p class="copy">{explanation(d)}</p>
-    <p class="update">試算　更新 {d["today"]}，每天早上 8 點 {warning}</p></div>
+    <p class="update">更新 {d["today"]}，每天早上 8 點 {warning}</p></div>
     <div class="reading"><div class="num">{percent(tw["pct"])}</div><p>{month(tw["target"])}台灣出口年增估計</p></div></div></div></section>"""
 
 

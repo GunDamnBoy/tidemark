@@ -302,6 +302,9 @@ class Reference(Temp):
             self.assertEqual(build.build(self.root, NOW), "ok")
             rows = L.read(self.data, "forecasts")
             self.assertEqual((rows[:17], rows[17]["item"]), (first, "台股"))
+            idx = build.load_json(self.data / "index.json")
+            self.assertEqual(idx["days"], [{"date": str(NOW.date())}])  # 同一天重跑不重複記。
+            self.assertTrue(idx["hero"]["title"].startswith("資金"))
 
     def test_shared_source_failure_blocks_only_dependents(self):
         series = {k: v for k, v in self.series.items() if k != "GSPC"}
