@@ -1,21 +1,21 @@
 {
-  "updated": "2026-12-31 13:14",
+  "updated": "2027-01-01 08:00",
   "sources": {
     "BAA10Y": {
       "ok": true,
-      "date": "2026-12-29"
+      "date": "2026-12-30"
     },
     "DGS10": {
       "ok": true,
-      "date": "2026-12-29"
+      "date": "2026-12-30"
     },
     "DGS2": {
       "ok": true,
-      "date": "2026-12-29"
+      "date": "2026-12-30"
     },
     "DFF": {
       "ok": true,
-      "date": "2026-12-29"
+      "date": "2026-12-30"
     },
     "DTWEXB": {
       "ok": true,
@@ -31,7 +31,7 @@
     },
     "MORTGAGE30US": {
       "ok": true,
-      "date": "2026-12-24"
+      "date": "2026-12-31"
     },
     "GASREGW": {
       "ok": true,
@@ -78,16 +78,17 @@
       "date": "2026-11"
     },
     "TWII": {
-      "ok": true,
-      "date": "2026-12-31"
+      "ok": false,
+      "date": "2026-12-31",
+      "error": "ValueError"
     },
     "GSPC": {
       "ok": true,
-      "date": "2026-12-30"
+      "date": "2026-12-31"
     },
     "SOX": {
       "ok": true,
-      "date": "2026-12-30"
+      "date": "2026-12-31"
     },
     "KS11": {
       "ok": true,
@@ -99,14 +100,17 @@
     },
     "GOLD": {
       "ok": true,
-      "date": "2026-12-30"
+      "date": "2026-12-31"
     }
   },
-  "sources_ok": true,
+  "sources_ok": false,
   "funding_state": "變緊",
   "headline": "資金目前變緊，主因是十年期殖利率、美元。",
-  "export_est": 16.318401932917826,
+  "export_est": 15.900225499944899,
   "fed_state": "偏升息",
   "vol_state": "很高",
-  "trial": true
+  "trial": false,
+  "pending": [
+    "台股"
+  ]
 }
