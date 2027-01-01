@@ -11,6 +11,33 @@ from .ledger import VERSION
 from .model import pct
 
 LABELS = {"loans": "美國企業放款", "fed": "聯準會利率", "cpi": "美國 CPI 月增"}
+SERIES = {
+    "BAA10Y": "美國公司債利差",
+    "DGS10": "美債 10 年殖利率",
+    "DGS2": "美債 2 年殖利率",
+    "DFF": "聯準會政策利率",
+    "DTWEXB": "美元指數，舊版",
+    "DTWEXM": "美元指數，舊版主要貨幣",
+    "DTWEXBGS": "美元指數，廣義",
+    "MORTGAGE30US": "美國 30 年房貸利率",
+    "GASREGW": "美國汽油價格",
+    "CPIAUCSL": "美國 CPI",
+    "BUSLOANS": "美國企業放款",
+    "PERMIT": "美國建築許可",
+    "DRTSCILM": "美國放款標準",
+    "XTEXVA01KRM667S": "南韓出口",
+    "XTEXVA01CNM667S": "中國出口",
+    "DEXJPUS": "日圓",
+    "DEXTAUS": "台幣",
+    "DCOILBRENTEU": "布蘭特原油",
+    "tw_exports": "台灣出口分項",
+    "TWII": "台股",
+    "GSPC": "標普500",
+    "SOX": "費半",
+    "KS11": "韓股",
+    "DXY": "美元指數",
+    "GOLD": "黃金",
+}
 RANGE = "約三分之二機率落在這個範圍"
 
 
@@ -77,11 +104,15 @@ def summary(d, sources, now, trial):
     }
 
 
+class Raw(str):
+    """已經是 HTML 的儲存格，不再跳脫。"""
+
+
 def table(headers, rows):
     def row(values, tag):
         return (
             "<tr>"
-            + "".join(f"<{tag}>{escape(str(v))}</{tag}>" for v in values)
+            + "".join(f"<{tag}>{v if isinstance(v, Raw) else escape(str(v))}</{tag}>" for v in values)
             + "</tr>"
         )
 
@@ -136,9 +167,10 @@ def ledger_html(forecasts, scores, revisions):
         if len(v) >= 6
     ]
     return (
-        "<p>誤差為估計減實際。出口、許可、放款與 CPI 用對數點，利率用百分點，波動用年化百分比。修正另列。</p><p>"
+        "<p>誤差為估計減實際。出口、許可、放款與 CPI 用對數點，利率用百分點，波動用年化百分比。修正另列。</p>"
+        "<p>上方的年增率是換算後的百分比，這張表是對數點，所以同一筆估計的數字不同。震盪估計每週存一次，基準日是上週最後一個交易日，也會和上方每天更新的數字不同。</p><p>"
         + RANGE
-        + "。</p>"
+        + "。</p><p class=\"swipe\">表格可以左右移動。</p>"
         + ("<p>區間命中率　" + "、".join(hits) + "</p>" if hits else "")
         + table(
             [
@@ -601,7 +633,7 @@ def result_band(d, records):
 
 def method_band(d, idx):
     dates = [
-        [k, s["date"] or "尚無資料", "正常" if s["ok"] else "失敗，沿用前值"]
+        [Raw(f"{SERIES[k]}<small>{k}</small>") if k in SERIES else k, s["date"] or "尚無資料", "正常" if s["ok"] else "失敗，沿用前值"]
         for k, s in idx["sources"].items()
     ]
     stale = "、".join(

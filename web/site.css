@@ -858,6 +858,36 @@ th:last-child {
 #results .scroll {
   max-height: 65vh;
 }
+#sources td:nth-child(2) {
+  white-space: nowrap;
+}
+#sources td small {
+  display: block;
+  font-size: 0.82em;
+  opacity: 0.72;
+}
+#results td:first-child,
+#results th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--ink);
+}
+#results th:first-child {
+  z-index: 2;
+}
+#results .swipe {
+  display: none;
+}
+@media (max-width: 700px) {
+  #results .swipe {
+    display: block;
+  }
+  #results td:nth-child(2),
+  #results th:nth-child(2) {
+    display: none;
+  }
+}
 #results th {
   position: sticky;
   top: 0;
